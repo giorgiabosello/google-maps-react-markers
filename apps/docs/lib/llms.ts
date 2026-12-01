@@ -12,8 +12,12 @@ interface TypeTableEntry {
 	description?: string
 }
 
-/** A table cell: pipes escaped, on one line. */
-const cell = (value: string) => value.replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ')
+/** A table cell: backslashes and pipes escaped, on one line. */
+const cell = (value: string) =>
+	value
+		.replace(/\\/g, '\\\\')
+		.replace(/\|/g, '\\|')
+		.replace(/\s*\n\s*/g, ' ')
 
 /** An inline code span that survives backticks in the value. */
 const code = (value: string) => (value.includes('`') ? `\`\` ${cell(value)} \`\`` : `\`${cell(value)}\``)
