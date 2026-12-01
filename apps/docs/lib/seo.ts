@@ -1,7 +1,7 @@
 import type { InferPageType } from 'fumadocs-core/source'
 import type { Metadata } from 'next'
 import pkg from 'google-maps-react-markers/package.json' with { type: 'json' }
-import { appDescription, appName, author, githubUrl, npmUrl, packageName, siteUrl } from './shared'
+import { appDescription, appName, author, githubUrl, homeTitle, npmUrl, packageName, siteUrl } from './shared'
 import type { source } from './source'
 
 type Page = InferPageType<typeof source>
@@ -39,7 +39,7 @@ export const pageMetadata = ({
 	markdown?: string
 	modifiedTime?: Date
 }): Metadata => {
-	const fullTitle = title ? `${title} | ${appName}` : appName
+	const fullTitle = title ? `${title} | ${appName}` : homeTitle
 	const url = `${siteUrl}${path}`
 	const images = image ? [{ url: `${siteUrl}${image}`, width: 1200, height: 630, alt: fullTitle }] : undefined
 	return {
@@ -110,7 +110,7 @@ export const docsJsonLd = (page: Page, crumbs: { name: string; path: string }[])
 	'@graph': [
 		{
 			'@type': 'TechArticle',
-			headline: page.data.title,
+			headline: page.data.seoTitle ?? page.data.title,
 			description: page.data.description ?? appDescription,
 			url: `${siteUrl}${pagePath(page)}`,
 			mainEntityOfPage: `${siteUrl}${pagePath(page)}`,

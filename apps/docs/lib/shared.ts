@@ -1,5 +1,7 @@
 export const appName = 'Google Maps React Markers'
 export const packageName = 'google-maps-react-markers'
+/** The <title> of the landing page and of pages without their own. */
+export const homeTitle = `${appName}: any React component as a marker`
 /** What the library is, in one sentence: the description of the site, the JSON-LD and llms.txt. */
 export const appDescription =
 	'google-maps-react-markers is a React library that renders any React component as a Google Maps marker. React 19, Next.js 16, advanced markers or custom overlays, drag and drop, clustering, SSR safe and fully typed.'

@@ -1,0 +1,35 @@
+---
+title: 'Compared to other libraries'
+seoTitle: 'React Google Maps libraries compared'
+description: 'How this library differs from @vis.gl/react-google-maps, @react-google-maps/api and google-map-react.'
+---
+
+There are four common ways to put a Google Map in a React app. They all load the Maps JavaScript API for you; they differ in what a marker can be and how much of the API they wrap.
+
+| Feature                        | google-maps-react-markers                 | @vis.gl/react-google-maps      | @react-google-maps/api         | google-map-react               |
+| ------------------------------ | ----------------------------------------- | ------------------------------ | ------------------------------ | ------------------------------ |
+| React component as a marker    | Any children of `<Marker>`                | Children of `<AdvancedMarker>` | Children of `<OverlayView>`    | Any child with `lat` and `lng` |
+| React markers without a map ID | Yes, with a custom overlay                | No: advanced markers need one  | Yes                            | Yes                            |
+| Advanced markers               | Yes, with a `mapId`                       | Yes                            | No component                   | No                             |
+| Draggable React markers        | Mouse, touch and keyboard                 | Yes, advanced markers          | No                             | No                             |
+| Shapes, info windows, services | Through `useMap()` and `useMapsLibrary()` | Components for most of the API | Components for most of the API | Through `onGoogleApiLoaded`    |
+| React versions                 | 19                                        | 16.8 and later                 | 16.8 to 19                     | 16 to 19                       |
+| Latest release (December 2026) | 3.x, November 2026                        | 1.10, October 2026             | 2.20, December 2025            | 2.2, May 2025                  |
+
+## When to pick which
+
+**google-maps-react-markers** is built around one job: React components as markers, at scale. The same `<Marker>` works with or without a map ID, so you can start without one and switch to advanced markers later without touching your markers. Dragging, anchors, keyboard access and server rendering are built in. Shapes, info windows and services are not wrapped in components: you call the Google Maps API through `useMap()` and `useMapsLibrary()`.
+
+**@vis.gl/react-google-maps** is the library Google's own React codelab uses. It wraps a large part of the API in components (`InfoWindow`, `Polygon`, `Map3D`, `StaticMap` and more). React content as a marker goes through `<AdvancedMarker>`, which needs a map ID.
+
+**@react-google-maps/api** has components for almost everything: layers, drawing, directions, autocomplete. Its `<Marker>` wraps `google.maps.Marker`, which Google deprecated in February 2024 in favor of advanced markers. React content goes in an `<OverlayView>`.
+
+**google-map-react** renders any child with `lat` and `lng` as a marker, with its own positioning and hover algorithm. Its last release was in May 2025. If you use it today, see [Migrating from google-map-react](/docs/migration/google-map-react).
+
+## Moving between them
+
+The concepts map one to one: a map component with a loader, markers as children, a hook for the `google.maps.Map` instance. Coming from:
+
+- **google-map-react**: follow the [migration guide](/docs/migration/google-map-react).
+- **@vis.gl/react-google-maps**: `<APIProvider>` and `<Map>` become one `<GoogleMap>`, `<AdvancedMarker position>` becomes `<Marker lat lng>`. `useMap()`, `useMapsLibrary()` and `<MapControl>` have the same names.
+- **@react-google-maps/api**: `useJsApiLoader()` and `<GoogleMap>` become one `<GoogleMap apiKey>`, `<OverlayView>` becomes `<Marker>`.
