@@ -1,10 +1,16 @@
 import type { MetadataRoute } from 'next'
+import { pagePath } from '@/lib/seo'
+import { siteUrl } from '@/lib/shared'
 import { source } from '@/lib/source'
 
 export const dynamic = 'force-static'
 
-const site = 'https://giorgiabosello.github.io/google-maps-react-markers'
-
 export default function sitemap(): MetadataRoute.Sitemap {
-	return [{ url: `${site}/` }, ...source.getPages().map((page) => ({ url: `${site}${page.url}/` }))]
+	return [
+		{ url: `${siteUrl}/` },
+		...source.getPages().map((page) => ({
+			url: `${siteUrl}${pagePath(page)}`,
+			...(page.data.lastModified ? { lastModified: page.data.lastModified } : {}),
+		})),
+	]
 }

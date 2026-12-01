@@ -8,9 +8,11 @@ import { coverLightMapStyles, coverMapStyles } from '@/lib/map-styles'
 import { mapsApiKey } from '@/lib/shared'
 import { useInViewOnce } from './use-in-view'
 
+/** Only the background pulses: a fading text would drop below 7:1 contrast mid-animation. */
 const MapLoading = () => (
-	<div className="flex size-full animate-pulse items-center justify-center bg-fd-muted text-sm text-fd-muted-foreground">
-		Loading map…
+	<div className="relative flex size-full items-center justify-center bg-fd-muted text-sm text-fd-muted-foreground">
+		<div aria-hidden className="absolute inset-0 bg-fd-background/40 motion-safe:animate-pulse" />
+		<span className="relative">Loading map…</span>
 	</div>
 )
 

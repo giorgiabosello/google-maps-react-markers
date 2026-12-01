@@ -1,11 +1,22 @@
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc'
-import { Atom, ArrowRight, Box, Gauge, Hand, Layers, Server, Sparkles } from 'lucide-react'
+import { Atom, ArrowRight, Box, Gauge, Hand, Layers, Server, Sparkles, Star } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { FewMarkersDemo } from '@/components/demos/few-markers'
+import { JsonLd } from '@/components/json-ld'
 import { InstallCommand } from '@/components/landing/install-command'
+import { StarOnGitHubButton } from '@/components/star-on-github'
 import { cn } from '@/lib/cn'
-import { codeThemes, githubUrl } from '@/lib/shared'
+import { homeJsonLd, pageMetadata } from '@/lib/seo'
+import { appDescription, codeThemes, githubUrl, npmUrl, packageName } from '@/lib/shared'
+
+export const metadata: Metadata = pageMetadata({
+	description: appDescription,
+	path: '/',
+	image: '/opengraph-image.png',
+	markdown: '/llms.txt',
+})
 
 const usage = `'use client'
 import { GoogleMap, Marker } from 'google-maps-react-markers'
@@ -86,6 +97,7 @@ const dots = [
 export default function HomePage() {
 	return (
 		<div className="relative w-full overflow-hidden">
+			<JsonLd data={homeJsonLd} />
 			<div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
 				<div className="bg-map-grid absolute inset-0" />
 				<div className="absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-brand-cyan/10 blur-3xl" />
@@ -108,7 +120,8 @@ export default function HomePage() {
 							<span className="text-brand-gradient">React Markers</span>
 						</h1>
 						<p className="max-w-xl text-lg text-pretty text-fd-muted-foreground">
-							Use any React component as a Google Maps marker. Advanced markers or custom overlays, drag and drop,
+							<code className="font-mono text-base text-fd-foreground">{packageName}</code> is a React library that
+							renders any React component as a Google Maps marker. Advanced markers or custom overlays, drag and drop,
 							clustering, server rendering.
 						</p>
 						<ul className="flex flex-wrap gap-2" aria-label="Highlights">
@@ -136,6 +149,7 @@ export default function HomePage() {
 							>
 								Live examples
 							</Link>
+							<StarOnGitHubButton />
 						</div>
 					</div>
 					<div className="w-full">
@@ -240,6 +254,19 @@ export default function HomePage() {
 					</Link>
 				</section>
 
+				<section className="relative mt-24 overflow-hidden rounded-2xl border bg-fd-card p-8 text-center sm:p-12">
+					<div
+						aria-hidden
+						className="absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-amber/10 blur-3xl"
+					/>
+					<Star aria-hidden className="mx-auto mb-4 size-8 fill-brand-amber text-brand-amber" />
+					<h2 className="mb-3 text-3xl font-extrabold tracking-tight">Like it? Star it on GitHub.</h2>
+					<p className="mx-auto mb-6 max-w-xl text-fd-muted-foreground">
+						The library is free and open source. A star takes one click and helps other developers find it.
+					</p>
+					<StarOnGitHubButton variant="primary" />
+				</section>
+
 				<footer className="mt-24 flex flex-col items-center gap-2 border-t pt-8 text-center text-sm text-fd-muted-foreground">
 					<p>
 						MIT licensed. Made in Italy by{' '}
@@ -252,7 +279,7 @@ export default function HomePage() {
 						<a href={githubUrl} className="hover:text-fd-foreground">
 							GitHub
 						</a>
-						<a href="https://www.npmjs.com/package/google-maps-react-markers" className="hover:text-fd-foreground">
+						<a href={npmUrl} className="hover:text-fd-foreground">
 							npm
 						</a>
 						<a href="https://www.buymeacoffee.com/giorgiabosello" className="hover:text-fd-foreground">
