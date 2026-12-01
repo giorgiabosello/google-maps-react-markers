@@ -78,7 +78,7 @@ export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): P
 	const page = source.getPage(params.slug)
 	if (!page) notFound()
 	return pageMetadata({
-		title: page.data.title,
+		title: page.data.seoTitle ?? page.data.title,
 		description: page.data.description,
 		path: pagePath(page),
 		image: ogImagePath(page),

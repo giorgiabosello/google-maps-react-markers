@@ -1,0 +1,133 @@
+---
+title: 'Migrating from google-map-react'
+seoTitle: 'google-map-react alternative for React 19'
+description: 'Move a google-map-react map over, prop by prop.'
+---
+
+`google-map-react` and this library share the same idea: your React components are the markers, placed on the map by `lat` and `lng`. Most maps move over in three steps: swap the component, wrap each marker in `<Marker>`, rename the loader props.
+
+## Install
+
+```bash
+npm uninstall google-map-react
+npm i google-maps-react-markers
+```
+
+The library needs React 19. See [Getting started](/docs/getting-started) for the API key and the optional map ID.
+
+## 1. The map
+
+```diff
+- import GoogleMapReact from 'google-map-react'
++ import { GoogleMap, Marker } from 'google-maps-react-markers'
+
+  <div style={{ height: '100vh', width: '100%' }}>
+-   <GoogleMapReact
+-     bootstrapURLKeys={{ key: API_KEY, language: 'it', libraries: ['places'] }}
++   <GoogleMap
++     apiKey={API_KEY}
++     language="it"
++     libraries={['places']}
+      defaultCenter={{ lat: 45.44, lng: 12.32 }}
+      defaultZoom={11}
+    >
+```
+
+Like `google-map-react`, the map fills its parent, so the container with a height still works. You can also pass `style` or `className` to `<GoogleMap>`.
+
+## 2. Markers
+
+`google-map-react` reads `lat` and `lng` from any child. Here the position goes on `<Marker>`, and your component goes inside:
+
+```diff
+- <Pin lat={45.44} lng={12.32} text="Venice" />
++ <Marker lat={45.44} lng={12.32}>
++   <Pin text="Venice" />
++ </Marker>
+```
+
+### Remove the centering transform
+
+`google-map-react` puts the top-left corner of a marker on its coordinates, so markers usually carry a `transform: translate(-50%, -50%)`. `<Marker>` centers its content by default: remove the transform, or the marker moves by half its size.
+
+For a pin with a tip, use `anchor` instead of a transform:
+
+```diff
+- const style = { position: 'absolute', transform: 'translate(-50%, -100%)' }
++ <Marker lat={lat} lng={lng} anchor="bottom">
+```
+
+See [Markers](/docs/markers) for every anchor.
+
+### Clicks and hover
+
+`onChildClick(key, childProps)` becomes an `onClick` on each marker. It also makes the marker a focusable button, so give it a `title`:
+
+```diff
+- <GoogleMapReact onChildClick={(key) => select(key)}>
+-   {places.map((place) => (
+-     <Pin key={place.id} lat={place.lat} lng={place.lng} />
+-   ))}
++ <GoogleMap>
++   {places.map((place) => (
++     <Marker key={place.id} lat={place.lat} lng={place.lng} title={place.name} onClick={() => select(place.id)}>
++       <Pin />
++     </Marker>
++   ))}
+```
+
+The `$hover` prop and the hover algorithm (`hoverDistance`, `distanceToMouse`) are gone: markers are real DOM elements, so CSS `:hover` and `onMouseEnter` on your component work. The same goes for `onChildMouseEnter` and `onChildMouseLeave`.
+
+### Dragging
+
+`google-map-react` has no draggable markers: the usual workaround combines `onChildMouseDown`, `onChildMouseMove` and a non-draggable map. Replace it with `draggable` and `onDragEnd`, which work with mouse, touch and keyboard:
+
+```tsx
+<Marker lat={pin.lat} lng={pin.lng} draggable title="Drop-off point" onDragEnd={(event, { latLng }) => save(latLng)}>
+	<Pin />
+</Marker>
+```
+
+See [Dragging](/docs/dragging).
+
+## 3. Props
+
+| google-map-react                                                             | google-maps-react-markers                                                                                      |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `bootstrapURLKeys={{ key, language, region, libraries, v }}`                 | `apiKey`, `language`, `region`, `libraries`, `version` props.                                                  |
+| `defaultCenter` and `center` as `[lat, lng]`                                 | `{ lat, lng }` objects only.                                                                                   |
+| `yesIWantToUseGoogleMapApiInternals` + `onGoogleApiLoaded({ map, maps })`    | `onLoad({ map, maps })`, or [`useMap()`](/docs/hooks) in a child.                                              |
+| `options` as an object or `(maps) => object`                                 | `options` object (`google.maps.MapOptions`). Values that need the API, like control positions, go in `onLoad`. |
+| `onChange({ center, zoom, bounds: { nw, se, sw, ne }, marginBounds, size })` | `onChange({ center, zoom, bounds, bbox, map })`: `bounds` is a `google.maps.LatLngBounds`.                     |
+| `onClick({ x, y, lat, lng, event })`                                         | `onClick(event, map)` with a Google Maps `MapMouseEvent`: `event.latLng`.                                      |
+| `onDrag`, `onDragEnd`, `onTilesLoaded`, `onMapTypeIdChange`                  | `onDrag`, `onDragEnd`, `onTilesLoaded`, `onMapTypeIdChanged`. See [Events](/docs/events).                      |
+| `onZoomAnimationStart`, `onZoomAnimationEnd`                                 | `onZoomChanged`.                                                                                               |
+| `onChildClick`, `onChildMouseEnter`, `onChildMouseLeave`                     | `onClick` on `<Marker>`, mouse handlers on your component.                                                     |
+| `debounced`                                                                  | Not needed: `onChange` fires once the map settles.                                                             |
+| `overlayViewDivStyle`                                                        | `className` on `<Marker>`.                                                                                     |
+| `layerTypes={['TrafficLayer']}`                                              | `new google.maps.TrafficLayer().setMap(map)` in `onLoad`.                                                      |
+| `fitBounds(bounds, size)` helper                                             | `map.fitBounds(bounds)` from `onLoad` or `useMap()`.                                                           |
+
+## 4. Clustering
+
+The `google-map-react` clustering examples turn `bounds` into a bounding box for supercluster. `onChange` gives you `bbox` in supercluster's order:
+
+```diff
+- onChange={({ zoom, bounds }) => {
+-   setZoom(zoom)
+-   setBounds([bounds.nw.lng, bounds.se.lat, bounds.se.lng, bounds.nw.lat])
+- }}
++ onChange={({ zoom, bbox }) => {
++   setZoom(zoom)
++   setBounds(bbox)
++ }}
+```
+
+See [Clustering](/docs/clustering) for a complete example.
+
+## What you get
+
+- **Advanced markers.** With a `mapId`, markers use Google's `AdvancedMarkerElement`. Without one, they use a custom overlay. See [Renderers](/docs/renderers).
+- **Dragging** with mouse, touch and keyboard.
+- **Accessible markers**: focusable, with a name, usable from the keyboard. See [Accessibility](/docs/accessibility).
+- **Server Components and SSR** in Next.js, and TypeScript types for every prop and event.
