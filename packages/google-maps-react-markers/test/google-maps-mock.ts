@@ -247,6 +247,7 @@ export const createGoogleMapsMock = () => {
 	})
 
 	const namespace = {
+		version: '3.67.1d',
 		importLibrary,
 		event,
 		LatLng,

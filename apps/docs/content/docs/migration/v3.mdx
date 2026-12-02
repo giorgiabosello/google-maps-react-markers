@@ -65,7 +65,7 @@ Fragments, wrapper components and conditional children now work. Your component 
 | `mapMinHeight="600px"`                                                | `style={{ minHeight: 600 }}` or a class.                                                                                 |
 | `containerProps={{ className }}`                                      | `className`, `style`, `id`, `ref` directly.                                                                              |
 | `style` (inner map div)                                               | `style` now applies to the container.                                                                                    |
-| Marker drag callbacks `(e: MouseEvent, { latLng })`                   | Same shape, `e` is the DOM `Event` (a `PointerEvent` with the overlay renderer).                                         |
+| Marker drag callbacks `(e: MouseEvent, { latLng })`                   | Same shape, `e` is a DOM `Event`: a `PointerEvent` with the overlay renderer, Google's `gmp-drag*` event with advanced.  |
 
 ## 4. Types
 
