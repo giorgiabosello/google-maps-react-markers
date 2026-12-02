@@ -100,3 +100,30 @@ export const Dot = ({ tone = 'cyan' }: { tone?: 'cyan' | 'green' }) => (
 		)}
 	/>
 )
+
+/**
+ * The store locator pin, anchored by its tip. Blue on light maps, cyan on dark ones.
+ * No drop-shadow on the plain pin: a CSS filter on thousands of markers slows down panning.
+ */
+export const StorePin = ({ selected = false, className }: { className?: string; selected?: boolean }) => (
+	<svg
+		viewBox="0 0 28 36"
+		aria-hidden="true"
+		className={cn(
+			'block origin-bottom transition-transform',
+			selected ? 'h-10 w-8 drop-shadow-md' : 'h-7 w-[22px] hover:scale-125',
+			className,
+		)}
+	>
+		<path
+			d="M14 0C6.3 0 0 6.1 0 13.6 0 23.8 14 36 14 36s14-12.2 14-22.4C28 6.1 21.7 0 14 0Z"
+			strokeWidth={selected ? 2 : 1.5}
+			className={
+				selected
+					? 'fill-white stroke-brand-blue dark:stroke-brand-cyan'
+					: 'fill-brand-blue stroke-white dark:fill-brand-cyan dark:stroke-brand-navy'
+			}
+		/>
+		<circle cx="14" cy="13.5" r="5" className={selected ? 'fill-brand-ink' : 'fill-white dark:fill-brand-navy'} />
+	</svg>
+)

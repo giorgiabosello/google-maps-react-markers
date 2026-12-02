@@ -1,4 +1,4 @@
 {
 	"title": "Examples",
-	"pages": ["index", "few-markers", "many-markers", "draggable", "clustering", "controlled", "multiple-maps", "rtl", "styled-map"]
+	"pages": ["index", "few-markers", "many-markers", "draggable", "clustering", "store-locator", "controlled", "multiple-maps", "rtl", "styled-map"]
 }

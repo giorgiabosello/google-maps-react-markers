@@ -22,6 +22,8 @@ const config = {
 	trailingSlash: true,
 	images: { unoptimized: true },
 	reactStrictMode: true,
+	// Don't let `next dev` write a generic AGENTS.md here: the repo's own is at the root.
+	agentRules: false,
 	// Next blocks dev resources (hot reload) requested from origins other than localhost.
 	allowedDevOrigins: [devHost],
 	env: {
