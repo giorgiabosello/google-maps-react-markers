@@ -206,16 +206,54 @@ describe('<Marker> with the advanced renderer (mapId)', () => {
 
 	it('forwards native drag and click events', async () => {
 		const mock = installGoogleMapsMock()
+		const onDragStart = vi.fn()
+		const onDrag = vi.fn()
 		const onDragEnd = vi.fn()
 		const onClick = vi.fn()
-		renderMarker({ draggable: true, onDragEnd, onClick }, { mapId: 'demo' })
+		renderMarker({ draggable: true, onDragStart, onDrag, onDragEnd, onClick }, { mapId: 'demo' })
+		await flush()
+		const marker = mock.advancedMarkers[0]
+		// The API moves marker.position before each gmp-drag event: that is the live position.
+		const dragStart = new Event('gmp-dragstart')
+		marker.dispatchEvent(dragStart)
+		marker.position = { lat: 1, lng: 2 }
+		const drag = new Event('gmp-drag')
+		marker.dispatchEvent(drag)
+		marker.position = new mock.namespace.LatLng(3, 4)
+		const dragEnd = new Event('gmp-dragend')
+		marker.dispatchEvent(dragEnd)
+		marker.dispatchEvent(new Event('gmp-click'))
+		expect(onDragStart).toHaveBeenCalledWith(dragStart, { latLng: { lat: 10, lng: 20 } })
+		expect(onDrag).toHaveBeenCalledWith(drag, { latLng: { lat: 1, lng: 2 } })
+		expect(onDragEnd).toHaveBeenCalledWith(dragEnd, { latLng: { lat: 3, lng: 4 } })
+		expect(onClick).toHaveBeenCalledTimes(1)
+		// No deprecated addListener calls: they make the API log a console warning.
+		expect(mock.event.addListener).not.toHaveBeenCalledWith(marker, expect.anything(), expect.anything())
+	})
+
+	it('removes the drag listeners when unmounted', async () => {
+		const mock = installGoogleMapsMock()
+		const onDrag = vi.fn()
+		const { unmount } = renderMarker({ draggable: true, onDrag }, { mapId: 'demo' })
+		await flush()
+		const marker = mock.advancedMarkers[0]
+		unmount()
+		marker.dispatchEvent(new Event('gmp-drag'))
+		expect(onDrag).not.toHaveBeenCalled()
+	})
+
+	it('uses the legacy drag events on API versions before 3.66', async () => {
+		const mock = installGoogleMapsMock()
+		mock.namespace.version = '3.65.14a'
+		const onDragEnd = vi.fn()
+		const { unmount } = renderMarker({ draggable: true, onDragEnd }, { mapId: 'demo' })
 		await flush()
 		const marker = mock.advancedMarkers[0]
 		const domEvent = new Event('pointerup')
 		mock.event.trigger(marker, 'dragend', { latLng: new mock.namespace.LatLng(1, 1), domEvent })
-		marker.dispatchEvent(new Event('gmp-click'))
 		expect(onDragEnd).toHaveBeenCalledWith(domEvent, { latLng: { lat: 1, lng: 1 } })
-		expect(onClick).toHaveBeenCalledTimes(1)
+		unmount()
+		expect(mock.countListeners(marker)).toBe(0)
 	})
 
 	it('can be forced to the overlay renderer', async () => {
