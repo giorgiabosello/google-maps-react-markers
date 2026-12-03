@@ -1,5 +1,11 @@
 # google-maps-react-markers
 
+## 3.0.3
+
+### 🐛 Bug Fixes
+
+- [#419](https://github.com/giorgiabosello/google-maps-react-markers/pull/419) [`9fd0698`](https://github.com/giorgiabosello/google-maps-react-markers/commit/9fd0698834d7c6135088e7bcace9563f3d0d1eb7) Thanks [@giorgiabosello](https://github.com/giorgiabosello)! - Advanced markers listen to Google's `gmp-dragstart`, `gmp-drag` and `gmp-dragend` events instead of the deprecated `addListener` drag events, so the Maps JavaScript API no longer logs "Please use addEventListener with 'gmp-' events instead of addListener". `onDragStart`, `onDrag` and `onDragEnd` keep the same signature and still get the live `latLng`. With the advanced renderer on API 3.66 and later, their `event` is now Google's `gmp-drag*` event instead of the underlying pointer event. With `version` pinned to 3.64 or 3.65, which never fire the `gmp-` drag events, the legacy events are still used.
+
 ## 3.0.2
 
 ### 🐛 Bug Fixes
