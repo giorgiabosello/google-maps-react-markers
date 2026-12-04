@@ -9,7 +9,7 @@ import type { Store } from './stores'
  * a dark ring on a white halo in light mode, a white ring on a dark halo in dark mode,
  * so it stays visible over the map, the pins and the white card.
  */
-const focusRing =
+export const focusRing =
 	'in-[gmp-advanced-marker:focus-visible]:outline-2 in-[gmp-advanced-marker:focus-visible]:outline-offset-2 in-[gmp-advanced-marker:focus-visible]:outline-brand-ink in-[gmp-advanced-marker:focus-visible]:shadow-[0_0_0_6px_white] dark:in-[gmp-advanced-marker:focus-visible]:outline-white dark:in-[gmp-advanced-marker:focus-visible]:shadow-[0_0_0_6px_var(--color-brand-ink)]'
 
 interface StoreMarkerProps {

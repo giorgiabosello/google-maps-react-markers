@@ -1,7 +1,7 @@
 ---
 title: 'Store locator'
 seoTitle: 'Google Maps store locator in React'
-description: '3,000 stores as React markers, a virtual list and one selection shared by map and list.'
+description: '3,000 stores as clustered React markers, a virtual list and one selection shared by map and list.'
 full: true
 ---
 
@@ -9,7 +9,8 @@ full: true
 
 - Click a pin or a store in the list: the map moves to it, the card opens, and the list scrolls to the store.
 - Use the keyboard: <kbd>Tab</kbd> into the list, move with the arrow keys, press <kbd>Enter</kbd> to select and <kbd>Escape</kbd> to clear. The focus stays where you are.
-- Every pin is a memoized React component. Selecting a store renders two markers again, not 3,000.
+- Zoomed out, nearby stores group into clusters. Click a cluster to zoom in.
+- Every pin is a memoized React component. Selecting a store renders two pins again, not all of them.
 - The list renders only the rows in view, with [`@tanstack/react-virtual`](https://tanstack.com/virtual).
 
 Names, addresses and phone numbers are fake, generated with a fixed seed.
@@ -17,7 +18,8 @@ Names, addresses and phone numbers are fake, generated with a fixed seed.
 ## How it works
 
 - **One state.** The selection lives in the demo. Markers and list rows call the same `select`. Each pick is a new object, so picking the same store again brings the map back to it.
-- **Moving the map.** `PanToStore` is rendered inside the map and moves the camera with [`useMap()`](/docs/hooks) when the selection changes. The map's center never goes into React state, so panning and zooming render nothing.
+- **Moving the map.** `PanToStore` is rendered inside the map and moves the camera with [`useMap()`](/docs/hooks) when the selection changes. There is no controlled `center`: the map moves on its own while you pan, and React only hears about it once the map settles, through `onChange`.
+- **Clusters.** [supercluster](https://github.com/mapbox/supercluster) groups the stores from the `bbox` and `zoom` that `onChange` gives. The selected store always keeps its own marker, so its card stays open while its city is still a cluster. A cluster opened with the keyboard passes the focus to the marker closest to where the map moved. See [Clustering](/docs/clustering).
 - **The card.** The selected marker renders a card instead of the pin, with a higher `zIndex` so it stays on top. `anchor="bottom"` keeps the tip of the pin on the store. See [Markers](/docs/markers).
 - **Keyboard.** The list is a single tab stop with a roving `tabindex`, and it comes before the map, where every clickable marker is a tab stop. The focused row stays rendered while the list scrolls. See [Accessibility](/docs/accessibility).
 
@@ -25,6 +27,10 @@ Names, addresses and phone numbers are fake, generated with a fixed seed.
 
 <include lang="tsx" meta='title="components/demos/store-locator/index.tsx"'>
 	../../../components/demos/store-locator/index.tsx
+</include>
+
+<include lang="tsx" meta='title="components/demos/store-locator/store-clusters.tsx"'>
+	../../../components/demos/store-locator/store-clusters.tsx
 </include>
 
 <include lang="tsx" meta='title="components/demos/store-locator/store-marker.tsx"'>
