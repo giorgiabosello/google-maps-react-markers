@@ -1,7 +1,7 @@
 'use client'
 
 import { defaultRangeExtractor, type Range, useVirtualizer } from '@tanstack/react-virtual'
-import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, memo, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { cn } from '@/lib/cn'
 import { StorePin } from '../pins'
 import { countryCount, type Store } from './stores'
@@ -17,7 +17,7 @@ const ROW_HEIGHT = 128
 const linkClass =
 	'inline-flex min-h-6 items-center underline decoration-brand-blue/60 underline-offset-4 hover:text-brand-cyan-text dark:decoration-brand-cyan/60'
 
-export const StoreList = ({ stores, selectedId, onSelect }: StoreListProps) => {
+const StoreListContent = ({ stores, selectedId, onSelect }: StoreListProps) => {
 	const scrollRef = useRef<HTMLDivElement>(null)
 	const helpId = useId()
 	const selectedIndex = stores.findIndex((store) => store.id === selectedId)
@@ -164,3 +164,6 @@ export const StoreList = ({ stores, selectedId, onSelect }: StoreListProps) => {
 		</div>
 	)
 }
+
+/** Memoized: the demo renders again every time the map settles, the list only when the selection changes. */
+export const StoreList = memo(StoreListContent)
