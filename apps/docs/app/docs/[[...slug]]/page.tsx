@@ -33,13 +33,14 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 	const page = source.getPage(params.slug)
 	if (!page) notFound()
 
-	const MDX = page.data.body
+	// Collections are async: the compiled content of a page loads when it renders.
+	const { body: MDX, toc } = await page.data.load()
 	const sourceUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/apps/docs/content/docs/${page.path}`
 	const isFaq = page.slugs.join('/') === 'faq'
 
 	return (
 		<DocsPage
-			toc={page.data.toc}
+			toc={toc}
 			full={page.data.full}
 			// "On this page" becomes a navigation landmark named by its heading.
 			tableOfContent={{ container: { role: 'navigation', 'aria-labelledby': 'toc-title' } }}
