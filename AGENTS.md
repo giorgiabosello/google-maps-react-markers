@@ -18,7 +18,7 @@ Run `pnpm build` before `pnpm typecheck` and anything in `apps/docs`: they impor
 
 Tests run against `test/google-maps-mock.ts`, never the real Maps API. When a test needs more of the API, extend that mock.
 
-`apps/docs/content/docs/api.mdx` is written by hand. When a prop or a type in `src/types.ts` changes, update its `TypeTable` in the same pull request.
+`apps/docs/content/docs/api.mdx` generates its prop tables from the JSDoc in `src/types.ts` (`<AutoTypeTable>`). When a prop changes, update its JSDoc (description, `@default`, caveats) in the same pull request. A new `<GoogleMap>` prop goes in the interface of its section (`GoogleMapsLoaderOptions`, `MapViewProps`, `MapContainerProps` or `MapEventProps`).
 
 ## Commits and pull request titles
 

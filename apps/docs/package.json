@@ -17,6 +17,7 @@
 		"cn": "^0.5.2",
 		"fumadocs-core": "^17.0.1",
 		"fumadocs-mdx": "^16.1.1",
+		"fumadocs-typescript": "^6.0.0",
 		"fumadocs-ui": "^17.0.1",
 		"google-maps-react-markers": "workspace:*",
 		"lucide-react": "~1.94.0",
