@@ -1,5 +1,11 @@
 # google-maps-react-markers
 
+## 3.0.4
+
+### 🐛 Bug Fixes
+
+- [#438](https://github.com/giorgiabosello/google-maps-react-markers/pull/438) [`7d7ca92`](https://github.com/giorgiabosello/google-maps-react-markers/commit/7d7ca922a911763c87e113bfadaa910afe287f9b) Thanks [@giorgiabosello](https://github.com/giorgiabosello)! - Better prop docs in your editor: the JSDoc of every `<GoogleMap>`, `<Marker>` and `<MapControl>` prop now has the full description, default and caveats from the API reference, which is generated from it. A few hovers were wrong and are fixed: `onLoad` fires again when `mapId` changes, a map without `className` fills its parent, and `style` is merged over `{ position: 'relative', overflow: 'hidden' }`. Types and behavior are unchanged.
+
 ## 3.0.3
 
 ### 🐛 Bug Fixes
