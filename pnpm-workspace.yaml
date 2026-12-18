@@ -7,3 +7,7 @@ allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+
+permissions:
+  tsdown:
+    skills: false
