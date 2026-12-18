@@ -1,16 +1,11 @@
 import type { InferPageType } from 'fumadocs-core/source'
+import type { DocEntry } from 'fumadocs-typescript'
 import { appDescription, appName, githubUrl, npmUrl, packageName, siteUrl } from './shared'
 import { markdownPath, pagePath } from './seo'
 import { source } from './source'
+import { getTypeTableEntries } from './type-table'
 
 type Page = InferPageType<typeof source>
-
-interface TypeTableEntry {
-	type: string
-	default?: string
-	required?: boolean
-	description?: string
-}
 
 /** A table cell: backslashes and pipes escaped, on one line. */
 const cell = (value: string) =>
@@ -22,51 +17,35 @@ const cell = (value: string) =>
 /** An inline code span that survives backticks in the value. */
 const code = (value: string) => (value.includes('`') ? `\`\` ${cell(value)} \`\`` : `\`${cell(value)}\``)
 
-const typeTableToMarkdown = (entries: Record<string, TypeTableEntry>) =>
+const typeTableToMarkdown = (entries: DocEntry[]) =>
 	[
 		'| Prop | Type | Default | Description |',
 		'| --- | --- | --- | --- |',
-		...Object.entries(entries).map(
-			([name, entry]) =>
-				`| ${code(name)}${entry.required ? ' (required)' : ''} | ${code(entry.type)} | ${entry.default ? code(entry.default) : ''} | ${cell(entry.description ?? '')} |`,
-		),
+		...entries.map((entry) => {
+			const defaultValue = entry.tags.find((tag) => tag.name === 'default' || tag.name === 'defaultValue')?.text
+			return `| ${code(entry.name)}${entry.required ? ' (required)' : ''} | ${code(entry.simplifiedType)} | ${defaultValue ? code(defaultValue) : ''} | ${cell(entry.description)} |`
+		}),
 	].join('\n')
 
-/** The `{...}` expression that starts at `start`, with nested braces and strings skipped. */
-const readBraces = (text: string, start: number) => {
-	let depth = 0
-	let quote: string | null = null
-	for (let i = start; i < text.length; i++) {
-		const char = text[i]
-		if (quote) {
-			if (char === '\\') i++
-			else if (char === quote) quote = null
-		} else if (char === '"' || char === "'" || char === '`') quote = char
-		else if (char === '{') depth++
-		else if (char === '}' && --depth === 0) return text.slice(start + 1, i)
-	}
-	throw new Error(`Unclosed expression at ${start}`)
-}
-
 /**
- * The `type` objects of every `<TypeTable>` in the MDX source, in order. The processed Markdown
- * keeps the tag without its props, so the tables are rebuilt from the source. It is the docs'
- * own content, already executed by the MDX compiler, so evaluating the object literal adds nothing.
+ * The props of every `<AutoTypeTable>` in the MDX source, in order. The processed Markdown keeps
+ * the tag without its props, so they are read from the source and generated like on the page.
  */
 const getTypeTables = (raw: string, path: string) =>
-	[...raw.matchAll(/<TypeTable\b[^>]*?\btype=\{/g)].map((match) => {
-		const literal = readBraces(raw, match.index + match[0].length - 1)
-		try {
-			return new Function(`return (${literal})`)() as Record<string, TypeTableEntry>
-		} catch (error) {
-			throw new Error(`${path}: <TypeTable type> must be an object literal for llms.txt`, { cause: error })
-		}
-	})
+	Promise.all(
+		[...raw.matchAll(/^<AutoTypeTable\b(.*)\/>$/gm)].map(([, attributes = '']) => {
+			const attribute = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(attributes)?.[1]
+			const source = attribute('path')
+			const name = attribute('name')
+			if (!source || !name) throw new Error(`${path}: <AutoTypeTable> needs path and name for llms.txt`)
+			return getTypeTableEntries(source, name)
+		}),
+	)
 
 /** Plain Markdown for the MDX components that are left: type tables, cards and callouts. */
 const convertComponents = (text: string, nextTable: () => string) =>
 	text
-		.replace(/^<TypeTable\b.*\/>$/gm, nextTable)
+		.replace(/^<AutoTypeTable\b.*\/>$/gm, nextTable)
 		.replace(/^<\/?Cards>\n?/gm, '')
 		.replace(/^<Card\b(.*)\/>$/gm, (_, attributes: string) => {
 			const attribute = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(attributes)?.[1]
@@ -105,16 +84,16 @@ const outsideCode = (markdown: string, convert: (text: string) => string) =>
 
 /** The Markdown of a page: no live demos, MDX components as plain Markdown, links absolute. */
 export const getPageMarkdown = async (page: Page) => {
-	const tables = getTypeTables(await page.data.getText('raw'), page.path)
+	const tables = await getTypeTables(await page.data.getText('raw'), page.path)
 	const markdown = await page.data.getText('processed')
 	let index = 0
 	const nextTable = () => {
 		const table = tables[index++]
-		if (!table) throw new Error(`${page.path}: more <TypeTable> in the Markdown than in the source`)
+		if (!table) throw new Error(`${page.path}: more <AutoTypeTable> in the Markdown than in the source`)
 		return typeTableToMarkdown(table)
 	}
 	const result = outsideCode(markdown, (text) => absoluteLinks(convertComponents(text, nextTable))).trim()
-	if (index !== tables.length) throw new Error(`${page.path}: ${tables.length - index} <TypeTable> left unused`)
+	if (index !== tables.length) throw new Error(`${page.path}: ${tables.length - index} <AutoTypeTable> left unused`)
 	return result
 }
 

@@ -16,13 +16,16 @@ export type GoogleMapsStatus = 'loading' | 'ready' | 'error'
  */
 export type MarkerRenderer = 'auto' | 'advanced' | 'overlay'
 
-/** Options for loading the Google Maps JavaScript API. Only the first mounted map applies them. */
+/**
+ * Options for loading the Google Maps JavaScript API. Only the first mounted `<GoogleMap>` applies them:
+ * later maps reuse the API and ignore their own (with a warning in development if the key differs).
+ */
 export interface GoogleMapsLoaderOptions {
 	/** Your Google Maps Platform API key. */
 	apiKey?: string
 	/**
 	 * Optional `auth_referrer_policy` parameter.
-	 * @see https://developers.google.com/maps/documentation/javascript/load-maps-js-api#optional_parameters
+	 * @see [Optional loading parameters](https://developers.google.com/maps/documentation/javascript/load-maps-js-api#optional_parameters)
 	 */
 	authReferrerPolicy?: string
 	/** Optional `channel` parameter, used for usage reports. */
@@ -39,7 +42,7 @@ export interface GoogleMapsLoaderOptions {
 	/** Region bias, for example `'IT'`. */
 	region?: string
 	/**
-	 * API version: `'weekly'`, `'quarterly'`, `'beta'` or a specific version.
+	 * API version: `'weekly'`, `'quarterly'`, `'beta'` or a version number.
 	 * @default 'weekly'
 	 */
 	version?: string
@@ -85,7 +88,11 @@ export interface MapEventProps {
 	onZoomChanged?: MapHandler
 }
 
-export interface GoogleMapProps extends GoogleMapsLoaderOptions, MapEventProps {
+/**
+ * The map props of `<GoogleMap>`: camera, map ID, options and callbacks.
+ * Exported for the API reference only: the package exports them as part of `GoogleMapProps`.
+ */
+export interface MapViewProps {
 	/**
 	 * Controlled center. When it changes, the map moves there. Users can still pan:
 	 * keep your state in sync with `onChange`.
@@ -93,8 +100,6 @@ export interface GoogleMapProps extends GoogleMapsLoaderOptions, MapEventProps {
 	center?: LatLngLiteral
 	/** Markers, controls and any component that uses `useMap()`. */
 	children?: ReactNode
-	/** Class name of the outer container. Give it a height, or the map has none. */
-	className?: string
 	/** Initial center, when `center` is not set. */
 	defaultCenter?: LatLngLiteral
 	/** Initial zoom, when `zoom` is not set. */
@@ -104,8 +109,6 @@ export interface GoogleMapProps extends GoogleMapsLoaderOptions, MapEventProps {
 	 * @default null
 	 */
 	errorContent?: ReactNode
-	/** `id` of the outer container. */
-	id?: string
 	/**
 	 * Rendered while the API is loading, and on the server.
 	 * @default null
@@ -113,32 +116,60 @@ export interface GoogleMapProps extends GoogleMapsLoaderOptions, MapEventProps {
 	loadingContent?: ReactNode
 	/**
 	 * Cloud map ID. Enables `AdvancedMarkerElement` markers and cloud-based styling.
-	 * Changing it creates a new map.
+	 * A map ID cannot change on an existing map: changing it creates a new map, and `onLoad` fires again.
 	 */
 	mapId?: string
 	/**
-	 * How `<Marker>` children are drawn.
+	 * How `<Marker>` children are drawn: `'advanced'` (`AdvancedMarkerElement`, needs a `mapId`),
+	 * `'overlay'` (a custom `OverlayView`, works without `mapId`, so JSON `styles` keep working)
+	 * or `'auto'` (`'advanced'` when the map has a `mapId`, `'overlay'` otherwise).
 	 * @default 'auto'
 	 */
 	markerRenderer?: MarkerRenderer
-	/** Fired every time the map settles (`idle`) with a new center, zoom or bounds. */
+	/**
+	 * Fired every time the map settles (`idle`) with a new center, zoom or bounds.
+	 * Receives `{ map, center, zoom, bounds, bbox }`.
+	 */
 	onChange?: (event: MapChangeEvent) => void
-	/** Fired once, when the map has been created. */
+	/**
+	 * Fired when the map has been created, with `{ map, maps }`. It fires again if `mapId` changes,
+	 * because that creates a new map.
+	 */
 	onLoad?: (event: MapLoadEvent) => void
 	/**
-	 * Any `google.maps.MapOptions`. Only the options that change are applied, with `map.setOptions()`:
-	 * the others stay as the user left them (for example the map type picked with Google's control).
-	 * Removing an option does not reset it: set it to its default value instead.
-	 * @see https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions
+	 * Any `google.maps.MapOptions` except `center`, `zoom` and `mapId`, which have their own props.
+	 * Only the options that change are applied, with `map.setOptions()`: the others stay as the user
+	 * left them (for example the map type picked with Google's control).
+	 * Removing an option does not reset it: it keeps its last value, so set it to its default value instead.
+	 * @see [MapOptions in the Maps JavaScript API reference](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions)
 	 */
 	options?: Omit<google.maps.MapOptions, 'center' | 'zoom' | 'mapId'>
-	/** Ref to the outer container `div`. */
-	ref?: Ref<HTMLDivElement>
-	/** Style of the outer container, merged over `{ position: 'relative', width: '100%', height: '100%' }`. */
-	style?: CSSProperties
-	/** Controlled zoom. Pair it with `onChange`. */
+	/** Controlled zoom. When it changes, the map zooms there. Pair it with `onChange`. */
 	zoom?: number
 }
+
+/**
+ * The props of the outer container `div` of `<GoogleMap>`.
+ * Exported for the API reference only: the package exports them as part of `GoogleMapProps`.
+ */
+export interface MapContainerProps {
+	/**
+	 * Class name of the outer container. Without one, the map fills its parent;
+	 * with one, the class sets the size, so give it a height.
+	 */
+	className?: string
+	/** `id` of the outer container. */
+	id?: string
+	/** Ref to the outer container `div`. */
+	ref?: Ref<HTMLDivElement>
+	/**
+	 * Style of the outer container, merged over `{ position: 'relative', overflow: 'hidden' }`,
+	 * plus `width: '100%'` and `height: '100%'` when there is no `className`.
+	 */
+	style?: CSSProperties
+}
+
+export interface GoogleMapProps extends GoogleMapsLoaderOptions, MapViewProps, MapContainerProps, MapEventProps {}
 
 export type MarkerAnchorPreset =
 	'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
@@ -153,7 +184,9 @@ export type MarkerDragHandler = (event: Event, data: { latLng: LatLngLiteral }) 
 
 export interface MarkerProps {
 	/**
-	 * Which point of the marker sits on `lat`/`lng`.
+	 * Which point of the marker sits on `lat`/`lng`: a preset (`'center'`, `'top'`, `'bottom'`, `'left'`,
+	 * `'right'`, `'top-left'`, `'top-right'`, `'bottom-left'`, `'bottom-right'`), or `{ x, y }` as fractions
+	 * of the marker size (`{ x: 0.5, y: 1 }` is bottom center).
 	 * @default 'center'
 	 */
 	anchor?: MarkerAnchor
@@ -163,7 +196,7 @@ export interface MarkerProps {
 	className?: string
 	/**
 	 * Collision behavior, `advanced` renderer only.
-	 * @see https://developers.google.com/maps/documentation/javascript/reference/advanced-markers#AdvancedMarkerElementOptions.collisionBehavior
+	 * @see [collisionBehavior in the Maps JavaScript API reference](https://developers.google.com/maps/documentation/javascript/reference/advanced-markers#AdvancedMarkerElementOptions.collisionBehavior)
 	 */
 	collisionBehavior?: google.maps.CollisionBehaviorString
 	/**
@@ -172,7 +205,9 @@ export interface MarkerProps {
 	 * @default false
 	 */
 	draggable?: boolean
+	/** Latitude. */
 	lat: number
+	/** Longitude. */
 	lng: number
 	/**
 	 * Fired on click, and on Enter or Space when the marker has keyboard focus.
@@ -180,15 +215,15 @@ export interface MarkerProps {
 	 * content that already has its own button or link keeps the focus instead.
 	 */
 	onClick?: (event: Event) => void
-	/** Fired repeatedly while dragging. */
+	/** Fired repeatedly while dragging, with the marker's current position. */
 	onDrag?: MarkerDragHandler
-	/** Fired when dragging ends. Update your `lat`/`lng` state here. */
+	/** Fired when dragging ends, with the new position. Save it in your `lat`/`lng` state here. */
 	onDragEnd?: MarkerDragHandler
 	/** Fired when dragging starts. */
 	onDragStart?: MarkerDragHandler
 	/**
 	 * Accessible name of the marker, read by screen readers and shown as a tooltip.
-	 * Give one to every clickable or draggable marker.
+	 * Required in practice: give one to every clickable or draggable marker.
 	 */
 	title?: string
 	/** Stacking order. Higher values are drawn on top. */
@@ -196,7 +231,8 @@ export interface MarkerProps {
 }
 
 export interface MapControlProps {
+	/** The content of the control: buttons, a legend, a search box. */
 	children?: ReactNode
-	/** Where to place the control, for example `'TOP_RIGHT'`. */
+	/** Where to place the control: a `google.maps.ControlPosition` or its name, for example `'TOP_RIGHT'`. */
 	position: keyof typeof google.maps.ControlPosition | google.maps.ControlPosition
 }
