@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Dependabot passes its cooldown to pnpm as minimumReleaseAge, and pnpm then rejects any
+    # lockfile entry younger than that, moving it down. Keep it equal to pnpm's own default
+    # (1440 minutes, used for local installs): the 3-day default would downgrade packages
+    # locked locally in the last 3 days.
+    cooldown:
+      default-days: 1
     open-pull-requests-limit: 5
     # Conventional Commits with the emoji after the type, like scripts/commit-emoji.mjs.
     commit-message:
