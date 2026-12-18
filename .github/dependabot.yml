@@ -3,7 +3,7 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     # Conventional Commits with the emoji after the type, like scripts/commit-emoji.mjs.
     commit-message:
