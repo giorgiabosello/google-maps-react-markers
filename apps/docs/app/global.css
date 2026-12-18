@@ -114,9 +114,13 @@ html > body[data-scroll-locked] {
 }
 
 /*
- * github-light-high-contrast keeps comments at 5:1. Darken them to 7:1 (WCAG AAA).
- * An !important stylesheet rule wins over Shiki's inline custom property.
+ * The high contrast GitHub themes of Highlights keep comments under 7:1: #59636e (light) and
+ * #9198a1 (dark). Use the muted foreground colors instead, 7:1 or more on every code background
+ * (WCAG AAA). An !important stylesheet rule wins over the inline custom property.
  */
-.shiki span[style*='--shiki-light:#66707B'] {
+.shiki span[style*='--shiki-light:#59636e' i] {
 	--shiki-light: #454f5d !important;
+}
+.shiki span[style*='--shiki-dark:#9198a1' i] {
+	--shiki-dark: #a3afbe !important;
 }
