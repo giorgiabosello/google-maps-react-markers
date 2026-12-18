@@ -22,7 +22,7 @@ Tests run against `test/google-maps-mock.ts`, never the real Maps API. When a te
 
 ## Commits and pull request titles
 
-[Conventional Commits](https://www.conventionalcommits.org/), with the emoji for the type after the colon: `fix(marker): 🐛 keep the drag on pointer release`. In commits the `prepare-commit-msg` hook adds the emoji (`scripts/commit-emoji.mjs`): write the message without it. Pull request titles become the squash commit, and no hook runs on them: write the emoji yourself, with the same map (`feat` ✨, `fix` 🐛, `docs` 📝, `refactor` ♻️, `perf` ⚡️, `test` ✅, `build` 📦, `build(deps)` ⬆️, `ci` 👷, `chore` 🔧, a breaking change 💥).
+[Conventional Commits](https://www.conventionalcommits.org/), with the emoji for the type after the colon: `fix(marker): 🐛 keep the drag on pointer release`. In commits the `prepare-commit-msg` hook adds the emoji (`scripts/commit-emoji.mjs`): write the message without it. Pull request titles become the squash commit, and no hook runs on them: write the emoji yourself, with the same map (`feat` ✨, `fix` 🐛, `docs` 📝, `refactor` ♻️, `perf` ⚡️, `test` ✅, `build` 📦, `build(deps)` ⬆️, `ci` 👷, `chore` 🔧, a breaking change 💥). Write the emoji as a character, which keeps the header short. Its shortcode (`:arrow_up:`), which Dependabot writes and some CI tools handle better, is equally valid: leave each title in the form it has.
 
 ## Releases
 
