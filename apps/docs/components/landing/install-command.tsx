@@ -67,7 +67,7 @@ export const InstallCommand = () => {
 	}
 
 	return (
-		<div className="inline-flex max-w-full flex-col rounded-xl border bg-fd-card/70 font-mono backdrop-blur">
+		<div className="inline-flex max-w-full flex-col rounded-xl border bg-fd-card font-mono">
 			<div className="flex gap-1 border-b px-2 pt-2" role="group" aria-label="Package manager">
 				{MANAGERS.map((item) => (
 					<button
