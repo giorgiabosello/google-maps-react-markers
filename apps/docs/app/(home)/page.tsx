@@ -172,6 +172,16 @@ export default function HomePage() {
 							picks the renderer from your <code className="text-fd-foreground">mapId</code>, and keeps every marker in
 							sync with your props.
 						</p>
+						<p className="text-fd-muted-foreground">
+							Coming from google-map-react? The{' '}
+							<Link
+								href="/docs/migration/google-map-react"
+								className="font-semibold text-fd-foreground underline underline-offset-4"
+							>
+								migration guide
+							</Link>{' '}
+							goes prop by prop.
+						</p>
 						<ul className="flex flex-col gap-2.5 text-sm text-fd-muted-foreground">
 							<li className="flex gap-2">
 								<span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand-cyan" />
@@ -216,6 +226,20 @@ export default function HomePage() {
 						</p>
 					</Link>
 					<Link
+						href="/docs/examples/store-locator"
+						className="group relative overflow-hidden rounded-2xl border bg-fd-card p-7 transition-colors hover:border-brand-cyan/40"
+					>
+						<div aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full bg-brand-blue/15 blur-2xl" />
+						<p className="mb-2 font-mono text-sm text-brand-cyan-text">example</p>
+						<h2 className="mb-2 text-2xl font-extrabold tracking-tight">A store locator with 3,000 stores.</h2>
+						<p className="text-sm text-fd-muted-foreground">
+							Clustered pins, a virtual list, and one selection shared by the two.{' '}
+							<span className="inline-flex items-center gap-1 font-semibold text-fd-foreground">
+								Open it <ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+							</span>
+						</p>
+					</Link>
+					<Link
 						href="/docs/migration/v3"
 						className="group relative overflow-hidden rounded-2xl border bg-fd-card p-7 transition-colors hover:border-brand-magenta/40"
 					>
@@ -227,6 +251,21 @@ export default function HomePage() {
 							before and after.{' '}
 							<span className="inline-flex items-center gap-1 font-semibold text-fd-foreground">
 								Read the guide{' '}
+								<ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+							</span>
+						</p>
+					</Link>
+					<Link
+						href="/docs/comparison"
+						className="group relative overflow-hidden rounded-2xl border bg-fd-card p-7 transition-colors hover:border-brand-magenta/40"
+					>
+						<div aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full bg-brand-magenta/15 blur-2xl" />
+						<p className="mb-2 font-mono text-sm text-brand-magenta-text">comparison</p>
+						<h2 className="mb-2 text-2xl font-extrabold tracking-tight">Which library should you pick?</h2>
+						<p className="text-sm text-fd-muted-foreground">
+							Side by side with @vis.gl/react-google-maps, @react-google-maps/api and google-map-react.{' '}
+							<span className="inline-flex items-center gap-1 font-semibold text-fd-foreground">
+								Compare them{' '}
 								<ArrowRight aria-hidden className="size-3.5 transition-transform group-hover:translate-x-0.5" />
 							</span>
 						</p>
