@@ -1,5 +1,5 @@
 import { ServerCodeBlock } from 'fumadocs-ui/components/codeblock.rsc'
-import { Atom, ArrowRight, Box, Gauge, Hand, Layers, Server, Sparkles, Star } from 'lucide-react'
+import { ArrowRight, Box, Gauge, Hand, Layers, Server, Sparkles, Star } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
@@ -38,8 +38,6 @@ export function StoreMap({ stores }) {
     </GoogleMap>
   )
 }`
-
-const chips = ['Custom markers', 'Draggable', 'Clustering', 'SSR ready']
 
 const features: { icon: ReactNode; title: string; text: string; href: string; tone: string }[] = [
 	{
@@ -110,31 +108,16 @@ export default function HomePage() {
 			<div className="mx-auto w-full max-w-6xl px-4 pb-24">
 				<section className="grid items-center gap-12 py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:py-24">
 					<div className="flex flex-col items-start gap-7">
-						<p className="inline-flex items-center gap-2.5 font-mono text-sm text-fd-muted-foreground">
-							<Atom aria-hidden className="size-5 text-brand-cyan" />
-							React 19 · Next.js 16 · TypeScript
-						</p>
 						<h1 className="text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-6xl">
 							Google Maps
 							<br />
-							<span className="text-brand-gradient">React Markers</span>
+							<span className="text-brand-cyan-text">React Markers</span>
 						</h1>
 						<p className="max-w-xl text-lg text-pretty text-fd-muted-foreground">
 							<code className="font-mono text-base text-fd-foreground">{packageName}</code> is a React library that
 							renders any React component as a Google Maps marker. Advanced markers or custom overlays, drag and drop,
 							clustering, server rendering.
 						</p>
-						<ul className="flex flex-wrap gap-2" aria-label="Highlights">
-							{chips.map((chip) => (
-								<li
-									key={chip}
-									className="inline-flex items-center gap-2 rounded-full border bg-fd-card/70 px-3.5 py-1.5 text-sm font-semibold backdrop-blur"
-								>
-									<span className="size-1.5 rounded-full bg-brand-cyan" />
-									{chip}
-								</li>
-							))}
-						</ul>
 						<InstallCommand />
 						<div className="flex flex-wrap gap-3">
 							<Link
@@ -145,7 +128,7 @@ export default function HomePage() {
 							</Link>
 							<Link
 								href="/docs/examples"
-								className="inline-flex items-center rounded-lg border bg-fd-card/70 px-4 py-2.5 text-sm font-semibold backdrop-blur transition-colors hover:bg-fd-accent"
+								className="inline-flex items-center rounded-lg border bg-fd-card px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-fd-accent"
 							>
 								Live examples
 							</Link>
@@ -156,9 +139,6 @@ export default function HomePage() {
 						<div className="rounded-2xl shadow-[0_0_80px_-20px_rgb(90_211_245/0.35)]">
 							<FewMarkersDemo height="h-[460px]" eager />
 						</div>
-						<p className="mt-2 text-center font-mono text-xs text-fd-muted-foreground">
-							{'<Marker lat={45.44} lng={12.32}>'} · click a price, drag the avatar
-						</p>
 					</div>
 				</section>
 
@@ -167,7 +147,7 @@ export default function HomePage() {
 						<Link
 							key={feature.title}
 							href={feature.href}
-							className="group rounded-xl border bg-fd-card/80 p-5 backdrop-blur transition-colors hover:border-brand-cyan/40"
+							className="group rounded-xl border bg-fd-card p-5 transition-colors hover:border-brand-cyan/40"
 						>
 							<div
 								className={cn(
@@ -185,7 +165,6 @@ export default function HomePage() {
 
 				<section className="mt-24 grid items-start gap-10 lg:grid-cols-2">
 					<div className="flex flex-col gap-4">
-						<p className="font-mono text-sm text-brand-cyan-text">{'<Marker lat lng />'}</p>
 						<h2 className="text-3xl font-extrabold tracking-tight">Markers are just children.</h2>
 						<p className="text-fd-muted-foreground">
 							Wrap any component in <code className="text-fd-foreground">{'<Marker>'}</code> inside a{' '}
@@ -260,10 +239,7 @@ export default function HomePage() {
 						className="absolute -top-24 left-1/2 size-72 -translate-x-1/2 rounded-full bg-brand-amber/10 blur-3xl"
 					/>
 					<Star aria-hidden className="mx-auto mb-4 size-8 fill-brand-amber text-brand-amber" />
-					<h2 className="mb-3 text-3xl font-extrabold tracking-tight">Like it? Star it on GitHub.</h2>
-					<p className="mx-auto mb-6 max-w-xl text-fd-muted-foreground">
-						The library is free and open source. A star takes one click and helps other developers find it.
-					</p>
+					<h2 className="mb-6 text-3xl font-extrabold tracking-tight">Like it? Star it on GitHub.</h2>
 					<StarOnGitHubButton variant="primary" />
 				</section>
 

@@ -20,7 +20,7 @@ const places = [
 
 const live = [
 	{ id: 'a', lat: 46.5, lng: 11.35, tone: 'green' },
-	{ id: 'b', lat: 43.3, lng: 13.5, tone: 'cyan' },
+	{ id: 'b', lat: 44.1, lng: 15.4, tone: 'cyan' },
 	{ id: 'c', lat: 39.3, lng: 16.25, tone: 'green' },
 	{ id: 'd', lat: 44.1, lng: 9.8, tone: 'cyan' },
 ] as const
@@ -28,12 +28,12 @@ const live = [
 const format = (value: number) => value.toFixed(4)
 
 /**
- * About ten hand-made markers on a navy map: price tags that open into cards,
+ * About ten hand-made markers on a light or navy map: price tags that open into cards,
  * glowing dots and a draggable avatar. No mapId, so JSON styles and the overlay renderer.
  */
 export const FewMarkersDemo = ({ height = 'h-[480px]', eager = false }: { eager?: boolean; height?: string }) => {
 	const [selected, setSelected] = useState<string | null>('florence')
-	const [me, setMe] = useState({ lat: 42.35, lng: 13.4 })
+	const [me, setMe] = useState({ lat: 42.1, lng: 13.8 })
 	const [view, setView] = useState<{ bbox: BBox; zoom: number } | null>(null)
 	const place = places.find((item) => item.id === selected)
 
@@ -104,9 +104,10 @@ export const FewMarkersDemo = ({ height = 'h-[480px]', eager = false }: { eager?
 					onDragEnd={(_, { latLng }) => setMe(latLng)}
 				>
 					{/* The label sits above the avatar, so the anchor stays on the tip of the stem. */}
-					<div className="flex flex-col items-center gap-1">
-						<span className="rounded-full bg-brand-ink/90 px-2 py-0.5 font-mono text-[10px] font-semibold text-brand-cyan shadow-md ring-1 ring-brand-cyan/40">
+					<div className="flex flex-col items-center gap-3">
+						<span className="relative rounded-full bg-brand-cyan px-3 py-1 text-sm font-bold whitespace-nowrap text-brand-ink shadow-lg">
 							drag me
+							<span className="absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 rotate-45 bg-brand-cyan" />
 						</span>{' '}
 						{/* The space keeps "drag me" and "GB" separate words for assistive technology. */}
 						<Avatar initials="GB" stem />

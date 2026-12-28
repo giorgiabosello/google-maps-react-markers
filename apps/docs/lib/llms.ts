@@ -42,10 +42,11 @@ const getTypeTables = (raw: string, path: string) =>
 		}),
 	)
 
-/** Plain Markdown for the MDX components that are left: type tables, cards and callouts. */
+/** Plain Markdown for the MDX components that are left: type tables, screen reader headings, cards and callouts. */
 const convertComponents = (text: string, nextTable: () => string) =>
 	text
 		.replace(/^<AutoTypeTable\b.*\/>$/gm, nextTable)
+		.replace(/^<h2 className="sr-only">(.*)<\/h2>$/gm, '## $1')
 		.replace(/^<\/?Cards>\n?/gm, '')
 		.replace(/^<Card\b(.*)\/>$/gm, (_, attributes: string) => {
 			const attribute = (name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(attributes)?.[1]

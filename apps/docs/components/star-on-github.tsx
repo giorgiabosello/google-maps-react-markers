@@ -6,7 +6,7 @@ import { githubUrl } from '@/lib/shared'
 const variants = {
 	/** Next to the other landing page buttons. */
 	outline:
-		'gap-2 rounded-lg border bg-fd-card/70 px-4 py-2.5 text-sm font-semibold backdrop-blur transition-colors hover:border-brand-amber/50 hover:bg-fd-accent',
+		'gap-2 rounded-lg border bg-fd-card px-4 py-2.5 text-sm font-semibold transition-colors hover:border-brand-amber/50 hover:bg-fd-accent',
 	/** The call to action that closes the landing page. */
 	primary:
 		'gap-2 rounded-lg bg-fd-primary px-5 py-2.5 text-sm font-bold text-fd-primary-foreground shadow-lg shadow-brand-amber/20 transition-opacity hover:opacity-90',

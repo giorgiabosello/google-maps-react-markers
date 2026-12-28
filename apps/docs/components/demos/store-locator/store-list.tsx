@@ -81,12 +81,8 @@ const StoreListContent = ({ stores, selectedId, onSelect }: StoreListProps) => {
 	return (
 		<div className="flex min-h-0 flex-col border-fd-border bg-fd-card max-md:border-b md:border-r">
 			<div className="border-b border-fd-border bg-radial-[at_0%_0%] from-brand-blue/15 to-transparent to-60% px-5 pt-5 pb-4">
-				<p className="font-mono text-xs tracking-widest text-brand-cyan-text uppercase">Store locator</p>
-				<p className="mt-1 text-2xl font-bold tracking-tight">
-					Find a{' '}
-					<span className="text-brand-cyan-text dark:bg-linear-100 dark:from-brand-cyan dark:to-brand-blue dark:bg-clip-text dark:text-transparent">
-						store
-					</span>
+				<p className="text-2xl font-bold tracking-tight">
+					Find a <span className="text-brand-cyan-text">store</span>
 				</p>
 				<p className="mt-1 font-mono text-xs text-fd-muted-foreground">
 					{stores.length.toLocaleString('en')} stores · {countryCount} countries
